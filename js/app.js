@@ -156,6 +156,17 @@
       <div>${icon.check}<div><b>Връщане до 14 дни</b><span class="muted small">Изцяло или частично</span></div></div>
     </div></section>
 
+    <section class="section" style="padding-top:0"><div class="wrap">
+      <div class="finder" style="grid-template-columns:1.2fr 1fr">
+        <div><div class="eyebrow">Ела на място</div><h2 style="font-size:40px;margin:8px 0 10px">Магазин SANSIRO PERFUME в Пловдив</h2>
+          <p style="margin:0 0 6px"><b>${STORE.address}</b><br><span class="muted">${STORE.note}</span></p>
+          <p class="muted" style="margin:0 0 18px">${STORE.hours}</p>
+          <div class="btn-row"><a class="btn" href="${STORE.map}" target="_blank" rel="noopener">Виж на картата</a><a class="btn ghost" href="#/page/store">Повече за магазина</a></div></div>
+        <div class="box" style="text-align:center"><div style="font-family:var(--serif);font-size:56px;color:var(--gold-d)">5,0 / 5</div><div class="muted small">Оценка в Google от 12 отзива</div>
+          <p class="small" style="margin:14px 0 0">Помиришѝ ароматите на място и вземи поръчката си от магазина безплатно.</p></div>
+      </div>
+    </div></section>
+
     <section style="border-top:1px solid var(--line)"><div class="wrap" style="padding-top:48px;padding-bottom:48px;display:flex;gap:24px;justify-content:space-between;align-items:center;flex-wrap:wrap">
       <div><h2 style="font-size:34px">-10% за първата поръчка</h2><p class="muted" style="margin:4px 0 0">Абонирай се за нови аромати и промоции.</p></div>
       <form class="newsletter" onsubmit="event.preventDefault();this.reset();App.toast('Благодарим! Кодът ти е DEMO10.')"><label for="nl" style="position:absolute;left:-9999px">Имейл</label><input id="nl" type="email" required placeholder="Твоят имейл"><button class="btn">Абонирай се</button></form>
@@ -287,19 +298,20 @@
         <div class="step"><b>1</b><h3>Данни за получател</h3></div>
         <div class="form-grid">${fld('name', 'Име и фамилия', 'text', true)}${fld('phone', 'Телефон', 'tel', false, '08XX XXX XXX')}${fld('email', 'Имейл', 'email')}</div>
 
-        <div class="step"><b>2</b><h3>Доставка с Еконт</h3></div>
+        <div class="step"><b>2</b><h3>Доставка</h3></div>
         <label class="radio-card ${CO.delivery === 'office' ? 'on' : ''}"><input type="radio" name="dl" ${CO.delivery === 'office' ? 'checked' : ''} onchange="App.cod('delivery','office')"><div><b>До офис на Еконт</b><div class="muted small">1-2 работни дни</div></div><span class="r">${shipCost('office', sub) ? eur(SHIPPING.office) : 'Безплатно'}</span></label>
         <label class="radio-card ${CO.delivery === 'address' ? 'on' : ''}"><input type="radio" name="dl" ${CO.delivery === 'address' ? 'checked' : ''} onchange="App.cod('delivery','address')"><div><b>До адрес с Еконт</b><div class="muted small">1-2 работни дни</div></div><span class="r">${shipCost('address', sub) ? eur(SHIPPING.address) : 'Безплатно'}</span></label>
-        <div class="form-grid" style="margin-top:6px">
+        <label class="radio-card ${CO.delivery === 'store' ? 'on' : ''}"><input type="radio" name="dl" ${CO.delivery === 'store' ? 'checked' : ''} onchange="App.cod('delivery','store')"><div><b>Вземане от магазина в Пловдив</b><div class="muted small">${STORE.address}. Готово до 1 работен ден, ще ти се обадим.</div></div><span class="r">Безплатно</span></label>
+        ${CO.delivery === 'store' ? `<div class="notice small">${STORE.hours}. Плащаш на място в брой или с карта.</div>` : `<div class="form-grid" style="margin-top:6px">
           <div class="field ${CO.errors.city ? 'err' : ''}"><label for="co-city">Град</label><select id="co-city" onchange="App.cod('city',this.value)"><option value="">Избери град</option>${Object.keys(ECONT_OFFICES).map(c => `<option ${CO.city === c ? 'selected' : ''}>${c}</option>`).join('')}</select>${err('city')}</div>
           ${CO.delivery === 'office'
             ? `<div class="field ${CO.errors.office ? 'err' : ''}"><label for="co-office">Офис на Еконт</label><select id="co-office" onchange="App.cod('office',this.value)" ${CO.city ? '' : 'disabled'}><option value="">${CO.city ? 'Избери офис' : 'Първо избери град'}</option>${(ECONT_OFFICES[CO.city] || []).map(o => `<option ${CO.office === o ? 'selected' : ''}>${o}</option>`).join('')}</select>${err('office')}</div>`
             : fld('street', 'Улица, номер, блок, вход, етаж', 'text', false)}
         </div>
-        <p class="small muted">В реалния сайт списъкът с офиси идва директно от Еконт.</p>
+        <p class="small muted">В реалния сайт списъкът с офиси идва директно от Еконт.</p>`}
 
         <div class="step"><b>3</b><h3>Плащане</h3></div>
-        <label class="radio-card on"><input type="radio" checked><div><b>Наложен платеж</b><div class="muted small">Плащаш на куриера при получаване, в брой или с карта (ако офисът поддържа).</div></div></label>
+        <label class="radio-card on"><input type="radio" checked><div><b>${CO.delivery === 'store' ? 'Плащане в магазина' : 'Наложен платеж'}</b><div class="muted small">${CO.delivery === 'store' ? 'В брой или с карта при вземане.' : 'Плащаш на куриера при получаване, в брой или с карта (ако офисът поддържа).'}</div></div></label>
         <label class="check"><input type="checkbox" ${CO.inspect ? 'checked' : ''} onchange="App.cod('inspect',this.checked)"> <span>Преглед на пратката преди плащане</span></label>
         <div class="field full" style="margin-top:12px"><label for="co-note">Бележка към поръчката (по желание)</label><textarea id="co-note" oninput="App.cov('note',this.value)">${esc(v.note)}</textarea></div>
         ${S.user ? '' : `<label class="check"><input type="checkbox" id="co-acc"> <span>Създай профил с тези данни (за следене на поръчки и лесно връщане)</span></label>`}
@@ -310,7 +322,7 @@
         <h3>Твоята поръчка</h3>
         ${S.cart.map(l => { const p = byId(l.id); return `<div class="line" style="grid-template-columns:56px 1fr auto">${img(p.images[0], p.name)}<div><b class="small">${esc(p.name)}</b><div class="muted small">${l.ml} ml × ${l.qty}</div></div><span class="small">${eur(sizeOf(p, l.ml).price * l.qty)}</span></div>`; }).join('')}
         <div class="sum-row" style="margin-top:10px"><span>Продукти</span><span>${eur(sub)}</span></div>
-        <div class="sum-row"><span>Доставка (${CO.delivery === 'office' ? 'офис' : 'адрес'})</span><span>${ship ? eur(ship) : 'Безплатно'}</span></div>
+        <div class="sum-row"><span>Доставка (${{ office: 'офис Еконт', address: 'адрес', store: 'магазин' }[CO.delivery]})</span><span>${ship ? eur(ship) : 'Безплатно'}</span></div>
         <div class="sum-row"><span>Наложен платеж</span><span>${SHIPPING.cod ? eur(SHIPPING.cod) : 'Без такса'}</span></div>
         <div class="sum-row total"><span>За плащане</span><span>${eur(sub + ship)}</span></div>
         <button class="btn block gold" style="margin-top:16px;min-height:56px" onclick="App.place()">Завърши поръчката</button>
@@ -325,7 +337,7 @@
     if (v.name.trim().split(/\s+/).length < 2) e.name = 'Въведи име и фамилия';
     if (!/^(\+359|0)8[789]\d{7}$/.test(v.phone.replace(/\s/g, ''))) e.phone = 'Въведи валиден мобилен номер';
     if (!/^\S+@\S+\.\S+$/.test(v.email)) e.email = 'Въведи валиден имейл';
-    if (!CO.city) e.city = 'Избери град';
+    if (CO.delivery !== 'store' && !CO.city) e.city = 'Избери град';
     if (CO.delivery === 'office' && !CO.office) e.office = 'Избери офис';
     if (CO.delivery === 'address' && v.street.trim().length < 5) e.street = 'Въведи адрес';
     if (!CO.terms) e.terms = 'Трябва да приемеш общите условия';
@@ -341,6 +353,7 @@
     location.hash = '#/thanks/' + id;
   };
 
+  const dlText = o => o.delivery === 'store' ? 'вземане от магазина: ' + STORE.address : 'Еконт, ' + (o.delivery === 'office' ? 'до офис: ' + esc(o.office) : 'до адрес: ' + esc(o.address));
   const orderSum = o => o.items.reduce((a, i) => a + i.price * i.qty, 0);
   function thanks(id) {
     const o = S.orders.find(x => x.id === id); if (!o) return notFound();
@@ -348,9 +361,9 @@
       <div style="text-align:center;padding:24px 0">${icon.check.replace('26', '56').replace('26', '56')}<h1 class="page-title">Благодарим за поръчката!</h1>
       <p>Поръчка <b>№ ${o.id}</b> е приета. Ще ти се обадим, ако има нужда от уточнение.</p></div>
       <div class="box">
-        <div class="sum-row"><span class="muted">Доставка</span><span>Еконт, ${o.delivery === 'office' ? 'до офис: ' + esc(o.office) : 'до адрес: ' + esc(o.address)}</span></div>
-        <div class="sum-row"><span class="muted">Плащане</span><span>Наложен платеж${o.inspect ? ', с преглед' : ''}</span></div>
-        <div class="sum-row total"><span>За плащане при получаване</span><span>${eur(orderSum(o) + (o.ship || 0))}</span></div>
+        <div class="sum-row"><span class="muted">Доставка</span><span>${dlText(o)}</span></div>
+        <div class="sum-row"><span class="muted">Плащане</span><span>${o.delivery === 'store' ? 'В магазина' : 'Наложен платеж' + (o.inspect ? ', с преглед' : '')}</span></div>
+        <div class="sum-row total"><span>За плащане ${o.delivery === 'store' ? 'в магазина' : 'при получаване'}</span><span>${eur(orderSum(o) + (o.ship || 0))}</span></div>
       </div>
       <div class="btn-row" style="justify-content:center;margin-top:24px">${S.user ? `<a class="btn" href="#/account/order/${o.id}">Виж поръчката</a>` : `<a class="btn" href="#/login">Създай профил</a>`}<a class="btn ghost" href="#/shop">Продължи пазаруването</a></div>
       <p class="small muted" style="text-align:center;margin-top:16px">Демо: в профила можеш да маркираш поръчката като доставена и да пробваш връщане.</p>
@@ -396,7 +409,7 @@
     return `<div class="wrap"><div class="crumbs"><a href="#/account">Поръчки</a> / № ${o.id}</div><div class="acct">${acctNav('account')}
       <div>
         <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center"><h1 class="page-title" style="padding:0">Поръчка № ${o.id}</h1><span class="status ${stCls(o.status)}">${o.status}</span></div>
-        <p class="muted">от ${fmtDate(o.date)} · Еконт, ${o.delivery === 'office' ? 'до офис: ' + esc(o.office) : 'до адрес: ' + esc(o.address)} · Наложен платеж</p>
+        <p class="muted">от ${fmtDate(o.date)} · ${dlText(o)}</p>
         <div class="box">${o.items.map(i => { const p = byId(i.id); const r = returned(i.id, i.ml); return `<div class="line">${img(p.images[0], p.name)}<div><a href="#/p/${p.id}"><b>${esc(p.name)}</b></a><div class="muted small">${i.ml} ml × ${i.qty} · ${eur(i.price)}</div>${r ? `<div class="small" style="color:var(--gold-d)">Заявени за връщане: ${r} бр.</div>` : ''}</div><b>${eur(i.price * i.qty)}</b></div>`; }).join('')}
           <div class="sum-row" style="margin-top:8px"><span>Доставка</span><span>${o.ship ? eur(o.ship) : 'Безплатно'}</span></div>
           <div class="sum-row total"><span>Общо</span><span>${eur(orderSum(o) + (o.ship || 0))}</span></div></div>
@@ -539,6 +552,7 @@
   const PAGES = {
     about: ['За Sansiro', `<p>Sansiro е турска марка за парфюми и козметика, основана през 1998 г. в Бурса. Продуктите се продават в над 71 държави, в повече от 4 500 точки на продажба и над 100 магазина.</p>
       <p>[ИМЕ НА ФИРМАТА] е официален представител и вносител на Sansiro за България. Всички продукти в този магазин са оригинални и идват директно от производителя.</p>
+      <p>Освен онлайн, ни намираш и в магазин SANSIRO PERFUME в Пловдив, ${STORE.address}. <a class="link" href="#/page/store">Виж магазина</a></p>
       <h2>Колекции</h2><ul><li><b>Classic</b> - 50 ml EDP за всеки ден.</li><li><b>Premium</b> - 75-100 ml, по-наситени аромати.</li><li><b>Niche Atelier</b> - нишови унисекс композиции.</li></ul>
       <h2>Производство и качество</h2><p>[Текст от производителя за производството и контрола на качеството.]</p>`],
     delivery: ['Доставка и плащане', `<h2>Доставка</h2><p>Доставяме с <b>Еконт</b> в цялата страна, обикновено за 1-2 работни дни.</p>
@@ -555,7 +569,12 @@
       <details><summary>Мога ли да платя с карта онлайн?</summary><p>В момента приемаме само наложен платеж. [Плащане с карта може да се добави по-късно.]</p></details>
       <details><summary>Колко трае ароматът?</summary><p>Зависи от аромата и кожата. Трайността е посочена в страницата на всеки продукт.</p></details>
       <details><summary>Мога ли да върна само един продукт от поръчката?</summary><p>Да, връщането може да е частично. Виж <a class="link" href="#/page/returns">Връщане и замяна</a>.</p></details></div>`],
-    contacts: ['Контакти', `<p><b>[ИМЕ НА ФИРМАТА]</b><br>ЕИК [ЕИК]<br>[АДРЕС]</p><p>Телефон: [ТЕЛЕФОН]<br>Имейл: [ИМЕЙЛ]<br>Работно време: понеделник - петък, 9:00 - 17:30</p>
+    store: ['Магазин в Пловдив', `<p>Магазин <b>SANSIRO PERFUME</b> е на <b>${STORE.address}</b> (${STORE.note}).</p>
+      <p>${STORE.hours}.</p>
+      <p>На място можеш да помиришеш всички аромати, да получиш съвет и да вземеш онлайн поръчка без такса за доставка.</p>
+      <p class="btn-row"><a class="btn" href="${STORE.map}" target="_blank" rel="noopener">Отвори в Google Maps</a><a class="btn ghost" href="${STORE.fb}" target="_blank" rel="noopener">Facebook</a><a class="btn ghost" href="${STORE.ig}" target="_blank" rel="noopener">Instagram</a></p>
+      <div class="notice" style="margin-top:20px">[Снимки на магазина от Facebook страницата.]</div>`],
+    contacts: ['Контакти', `<p><b>[ИМЕ НА ФИРМАТА]</b>, ЕИК [ЕИК]<br>Официален представител на Sansiro за България</p><p><b>Магазин SANSIRO PERFUME</b><br>${STORE.address} (${STORE.note})<br>${STORE.hours}</p><p>Телефон: [ТЕЛЕФОН]<br>Имейл: [ИМЕЙЛ]<br><a class="link" href="${STORE.fb}" target="_blank" rel="noopener">Facebook</a> · <a class="link" href="${STORE.ig}" target="_blank" rel="noopener">Instagram</a></p>
       <form class="box" onsubmit="event.preventDefault();this.reset();App.toast('Съобщението е изпратено (демо).')" style="margin-top:20px"><h3>Пиши ни</h3><div class="form-grid">
       <div class="field"><label for="c-n">Име</label><input id="c-n" required></div><div class="field"><label for="c-e">Имейл</label><input id="c-e" type="email" required></div>
       <div class="field full"><label for="c-m">Съобщение</label><textarea id="c-m" required></textarea></div></div><button class="btn" style="margin-top:12px">Изпрати</button></form>`],
