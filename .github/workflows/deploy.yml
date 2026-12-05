@@ -19,13 +19,14 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # actions/checkout does not support SHA-256 repositories, so plain git clone is used
+      - name: Get the code
+        run: git clone --depth 1 --branch "${GITHUB_REF_NAME}" "https://github.com/${GITHUB_REPOSITORY}.git" src
 
       - name: Prepare site folder
         run: |
           mkdir -p _site
-          cp -r index.html css js .nojekyll _site/
+          cd src && cp -r index.html css js .nojekyll ../_site/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
