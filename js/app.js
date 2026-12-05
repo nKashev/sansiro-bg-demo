@@ -21,7 +21,7 @@
   function fresh() {
     const ages = [6, 37, 2];
     const orders = DEMO_ORDERS.map((o, i) => ({ ...o, date: daysAgo(ages[i]), deliveredDays: o.status === 'Доставена' ? ages[i] - 2 : null, mine: true }));
-    return { cart: [], wish: ['great-oud', 'burning-love'], user: null, orders, returns: [], nextOrder: 10302, nextRet: 501 };
+    return { cart: [], wish: ['great-oud', 'burning-love'], user: null, orders, returns: [], nextOrder: 10302, nextRet: 1 };
   }
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { S = fresh(); }
@@ -156,7 +156,7 @@
       <div>${icon.check}<div><b>Оригинални продукти</b><span class="muted small">Директен внос от производителя</span></div></div>
       <div>${icon.check}<div><b>Доставка с Еконт</b><span class="muted small">До офис или до адрес за 1-2 дни</span></div></div>
       <div>${icon.check}<div><b>Наложен платеж</b><span class="muted small">Плащаш при получаване</span></div></div>
-      <div>${icon.check}<div><b>Връщане до 14 дни</b><span class="muted small">Изцяло или частично</span></div></div>
+      <div>${icon.check}<div><b>Отказ до 14 дни</b><span class="muted small">За цялата поръчка или част от нея</span></div></div>
     </div></section>
 
     <section class="section" style="padding-top:0"><div class="wrap">
@@ -253,10 +253,10 @@
             <div class="lv"><b>БАЗОВИ</b><span>${p.notes.base}</span></div></div>`
           : `<div class="notice" style="margin-top:24px">Ароматната пирамида ще бъде добавена от данните на производителя.</div>`}
           <div class="acc">
-            <details open><summary>Описание</summary><div class="in">${p.desc || 'Дамски/мъжки/унисекс парфюм от Sansiro. [Описанието ще бъде преведено от данните на производителя.]'} Нанася се върху чиста кожа или дрехи.</div></details>
-            <details><summary>Съставки (INCI)</summary><div class="in">[Пълният списък със съставки от етикета на продукта.]</div></details>
-            <details><summary>Доставка и плащане</summary><div class="in">Доставка с Еконт до офис (${eur(SHIPPING.office)}) или до адрес (${eur(SHIPPING.address)}). Безплатна над ${eur(SHIPPING.freeOver)}. Плащане с наложен платеж при получаване. <a class="link" href="#/page/delivery">Повече</a></div></details>
-            <details><summary>Връщане</summary><div class="in">Можеш да върнеш цялата поръчка или само част от нея до ${RETURN_DAYS} дни след получаване. <a class="link" href="#/page/returns">Повече</a></div></details>
+            <details name="acc" open><summary>Описание</summary><div class="in">${p.desc || 'Дамски/мъжки/унисекс парфюм от Sansiro. [Описанието ще бъде преведено от данните на производителя.]'} Нанася се върху чиста кожа или дрехи.</div></details>
+            <details name="acc"><summary>Съставки (INCI)</summary><div class="in">[Пълният списък със съставки от етикета на продукта.]</div></details>
+            <details name="acc"><summary>Доставка и плащане</summary><div class="in">Доставка с Еконт до офис (${eur(SHIPPING.office)}) или до адрес (${eur(SHIPPING.address)}). Безплатна над ${eur(SHIPPING.freeOver)}. Плащане с наложен платеж при получаване. <a class="link" href="#/page/delivery">Повече</a></div></details>
+            <details name="acc"><summary>Връщане и отказ</summary><div class="in">Можеш да се откажеш от цялата поръчка или от част от нея до ${RETURN_DAYS} дни след получаване. <a class="link" href="#/return">Отказ от договора тук</a></div></details>
           </div>
         </div>
       </div></div>
@@ -369,7 +369,7 @@
         <div class="sum-row total"><span>За плащане ${o.delivery === 'store' ? 'в магазина' : 'при получаване'}</span><span>${eur(orderSum(o) + (o.ship || 0))}</span></div>
       </div>
       <div class="btn-row" style="justify-content:center;margin-top:24px">${S.user ? `<a class="btn" href="#/account/order/${o.id}">Виж поръчката</a>` : `<a class="btn" href="#/login">Създай профил</a>`}<a class="btn ghost" href="#/shop">Продължи пазаруването</a></div>
-      <p class="small muted" style="text-align:center;margin-top:16px">Демо: в профила можеш да маркираш поръчката като доставена и да пробваш връщане.</p>
+      <p class="small muted" style="text-align:center;margin-top:16px">Демо: в профила можеш да маркираш поръчката като доставена и да пробваш отказ от договора.</p>
     </div>`;
   }
 
@@ -391,9 +391,9 @@
       </div></div>`;
   }
 
-  const acctNav = cur => `<nav class="acct-nav">${[['account', 'Поръчки'], ['account/returns', 'Връщания'], ['wishlist', 'Любими'], ['account/profile', 'Данни и адреси']].map(([h, l]) => `<a href="#/${h}" class="${cur === h ? 'on' : ''}">${l}</a>`).join('')}<a href="#/" onclick="App.logout();return false;">Изход</a></nav>`;
-  const stCls = s => s === 'Доставена' || s === 'Одобрено' || s === 'Възстановена сума' ? 'ok' : s === 'Изпратена' || s === 'Заявено' || s === 'Нова' ? 'warn' : '';
-  const daysLeft = o => o.status === 'Доставена' && o.deliveredDays != null ? RETURN_DAYS - o.deliveredDays : null;
+  const acctNav = cur => `<nav class="acct-nav">${[['account', 'Поръчки'], ['account/returns', 'Откази'], ['wishlist', 'Любими'], ['account/profile', 'Данни и адреси']].map(([h, l]) => `<a href="#/${h}" class="${cur === h ? 'on' : ''}">${l}</a>`).join('')}<a href="#/" onclick="App.logout();return false;">Изход</a></nav>`;
+  const stCls = s => s === 'Доставена' || s === 'Получена стока' || s === 'Възстановена сума' ? 'ok' : s === 'Изпратена' || s === 'Заявен отказ' || s === 'Нова' ? 'warn' : '';
+  const daysLeft = o => (o.status === 'Доставена' || o.status === 'Заявен отказ') && o.deliveredDays != null ? RETURN_DAYS - o.deliveredDays : null;
 
   function account() {
     if (!S.user) return login(new URLSearchParams());
@@ -413,121 +413,137 @@
       <div>
         <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center"><h1 class="page-title" style="padding:0">Поръчка № ${o.id}</h1><span class="status ${stCls(o.status)}">${o.status}</span></div>
         <p class="muted">от ${fmtDate(o.date)} · ${dlText(o)}</p>
-        <div class="box">${o.items.map(i => { const p = byId(i.id); const r = returned(i.id, i.ml); return `<div class="line">${img(p.images[0], p.name)}<div><a href="#/p/${p.id}"><b>${esc(p.name)}</b></a><div class="muted small">${i.ml} ml × ${i.qty} · ${eur(i.price)}</div>${r ? `<div class="small" style="color:var(--gold-d)">Заявени за връщане: ${r} бр.</div>` : ''}</div><b>${eur(i.price * i.qty)}</b></div>`; }).join('')}
+        <div class="box">${o.items.map(i => { const p = byId(i.id); const r = returned(i.id, i.ml); return `<div class="line">${img(p.images[0], p.name)}<div><a href="#/p/${p.id}"><b>${esc(p.name)}</b></a><div class="muted small">${i.ml} ml × ${i.qty} · ${eur(i.price)}</div>${r ? `<div class="small" style="color:var(--gold-d)">Заявени за отказ: ${r} бр.</div>` : ''}</div><b>${eur(i.price * i.qty)}</b></div>`; }).join('')}
           <div class="sum-row" style="margin-top:8px"><span>Доставка</span><span>${o.ship ? eur(o.ship) : 'Безплатно'}</span></div>
           <div class="sum-row total"><span>Общо</span><span>${eur(orderSum(o) + (o.ship || 0))}</span></div></div>
         <div style="margin-top:20px">
-          ${o.status === 'Доставена'
-            ? (dl > 0 ? `<div class="notice">Можеш да върнеш цялата поръчка или само някои продукти още <b>${dl} дни</b>.</div><div class="btn-row" style="margin-top:14px"><a class="btn" href="#/account/return/${o.id}?all=1">Върни цялата поръчка</a><a class="btn ghost" href="#/account/return/${o.id}">Върни част от поръчката</a></div>`
-              : `<div class="notice">Срокът за връщане (${RETURN_DAYS} дни) е изтекъл. За рекламация на повреден продукт се свържи с нас.</div>`)
-            : `<div class="notice">Връщане е възможно след като поръчката бъде доставена.</div><button class="btn ghost sm" style="margin-top:12px" onclick="App.deliver('${o.id}')">Демо: маркирай като доставена</button>`}
-          ${rets.length ? `<h3 style="font-size:26px;margin:28px 0 10px">Заявки за връщане</h3>${rets.map(retRow).join('')}` : ''}
+          ${dl != null
+            ? (dl > 0 ? `<div class="notice">Можеш да се откажеш от цялата поръчка или от част от нея още <b>${dl} дни</b>.</div><div class="btn-row" style="margin-top:14px"><a class="btn" href="#/account/return/${o.id}">Отказ от договора</a></div>`
+              : `<div class="notice">Срокът за отказ (${RETURN_DAYS} дни) е изтекъл. За рекламация на повреден продукт се свържи с нас.</div>`)
+            : `<div class="notice">Отказ от договора е възможен след като поръчката бъде доставена.</div><button class="btn ghost sm" style="margin-top:12px" onclick="App.deliver('${o.id}')">Демо: маркирай като доставена</button>`}
+          ${rets.length ? `<h3 style="font-size:26px;margin:28px 0 10px">Заявки за отказ</h3>${rets.map(retRow).join('')}` : ''}
         </div>
       </div></div></div>`;
   }
   A.deliver = id => { const o = S.orders.find(x => x.id === id); o.status = 'Доставена'; o.deliveredDays = 0; save(); route(true); toast('Поръчката е маркирана като доставена.'); };
 
-  /* return form */
-  const RT = {};
-  function returnForm(id, q) {
+  /* ---------- withdrawal (отказ от договора), same flow as the LH Withdrawal plugin ---------- */
+  const RT = { errors: {} };
+  const digits = s => String(s || '').replace(/\D/g, '').slice(-9);
+  const contactOf = o => o.customer || { email: 'maria@example.com', phone: '0888 123 456' };
+  const returnedQty = (oid, k) => S.returns.filter(r => r.order === oid).reduce((a, r) => a + r.items.filter(i => i.k === k).reduce((b, i) => b + i.qty, 0), 0);
+  const ibanOk = v => { const s = v.replace(/\s/g, '').toUpperCase(); if (!/^BG\d{2}[A-Z]{4}\d{6}[A-Z0-9]{8}$/.test(s)) return false;
+    const r = (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, c => c.charCodeAt(0) - 55); let m = 0; for (const ch of r) m = (m * 10 + +ch) % 97; return m === 1; };
+  const maskIban = v => { const s = v.replace(/\s/g, '').toUpperCase(); return s.slice(0, 4) + ' **** **** ' + s.slice(-4); };
+  const stepHead = n => `<div class="steps">${['Артикули', 'Банкови данни', 'Готово'].map((l, i) => `<span class="${i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''}">${i + 1}. ${l}</span>`).join('')}</div>`;
+
+  function returnForm(id) {
     const o = S.orders.find(x => x.id === id); if (!o) return notFound();
-    if (!S.user && !RT.guest) return returnLookup();
-    if (!(daysLeft(o) > 0)) return `<div class="wrap empty"><h1 class="page-title">Връщането не е възможно</h1><p class="muted">Поръчката не е доставена или срокът от ${RETURN_DAYS} дни е изтекъл.</p><a class="btn" href="#/account/order/${o.id}">Към поръчката</a></div>`;
-    if (RT.id !== id) { Object.assign(RT, { id, sel: {}, reason: '', comment: '', method: 'office', iban: '', holder: S.user ? S.user.name : (o.customer || {}).name || '', sealed: false, errors: {} }); o.items.forEach((i, k) => RT.sel[k] = q.get('all') ? i.qty : 0); }
-    const sel = RT.sel; const total = o.items.reduce((a, i, k) => a + i.price * (sel[k] || 0), 0);
-    const all = o.items.every((i, k) => sel[k] === i.qty);
-    const er = k => RT.errors[k] ? `<div class="msg" style="color:var(--err);font-size:13px">${RT.errors[k]}</div>` : '';
-    return `<div class="wrap" style="max-width:980px;padding-bottom:64px"><div class="crumbs">${S.user ? `<a href="#/account">Поръчки</a> / <a href="#/account/order/${o.id}">№ ${o.id}</a> / ` : ''}Връщане</div>
-      <h1 class="page-title" style="padding-top:0">Връщане от поръчка № ${o.id}</h1>
-      <div class="two"><div>
-        <div class="step"><b>1</b><h3>Какво връщаш?</h3></div>
-        <div class="box">
-          <label class="check" style="margin:0 0 6px"><input type="checkbox" ${all ? 'checked' : ''} onchange="App.rall(this.checked)"> <b>Цялата поръчка</b></label>
-          ${o.items.map((i, k) => { const p = byId(i.id); return `<div class="ret-line">
-            <input type="checkbox" aria-label="Избери ${esc(p.name)}" ${sel[k] ? 'checked' : ''} onchange="App.rsel(${k},this.checked?${i.qty}:0)" style="width:18px;height:18px;accent-color:#141414">
-            ${img(p.images[0], p.name)}
-            <div><b>${esc(p.name)}</b><div class="muted small">${i.ml} ml · ${eur(i.price)} / бр.</div></div>
-            <label class="small">Брой: <select onchange="App.rsel(${k},+this.value)">${Array.from({ length: i.qty + 1 }, (_, n) => `<option ${sel[k] === n ? 'selected' : ''}>${n}</option>`).join('')}</select> / ${i.qty}</label></div>`; }).join('')}
-          ${er('items')}
-        </div>
-        <div class="step"><b>2</b><h3>Причина</h3></div>
+    if (!S.user && RT.guest !== id) return returnLookup();
+    if (!(daysLeft(o) > 0)) return `<div class="wrap empty"><h1 class="page-title">Срокът за отказ е изтекъл</h1><p class="muted">Отказ от договора може да се заяви до ${RETURN_DAYS} дни след доставката.</p><a class="btn" href="#/">Към началото</a></div>`;
+    if (RT.id !== id) Object.assign(RT, { id, step: 1, sel: {}, reason: '', iban: '', holder: S.user ? S.user.name : contactOf(o).name || '', errors: {} });
+    const left = k => o.items[k].qty - returnedQty(o.id, k);
+    const er = k => RT.errors[k] ? `<div class="msg" style="color:var(--err);font-size:13px;margin-top:6px">${RT.errors[k]}</div>` : '';
+    const chosen = o.items.map((i, k) => ({ ...i, k, qty: RT.sel[k] || 0 })).filter(i => i.qty);
+    const total = chosen.reduce((a, i) => a + i.price * i.qty, 0);
+    const full = o.items.every((i, k) => (RT.sel[k] || 0) + returnedQty(o.id, k) === i.qty) && !S.returns.some(r => r.order === o.id);
+    const ship = full ? (o.ship || 0) : 0;
+    const head = `<div class="crumbs">${S.user ? `<a href="#/account">Поръчки</a> / <a href="#/account/order/${o.id}">№ ${o.id}</a> / ` : ''}Отказ от договора</div>
+      <h1 class="page-title" style="padding-top:0">Отказ от поръчка № ${o.id}</h1>${stepHead(RT.step)}`;
+    if (RT.step === 1) return `<div class="wrap" style="max-width:820px;padding-bottom:64px">${head}
+      <div class="box">
+        <p class="muted small" style="margin-top:0">Избери артикулите, от които се отказваш. Можеш да избереш всички или само някои.</p>
+        ${o.items.map((i, k) => { const p = byId(i.id); const l = left(k); return `<div class="ret-line" style="${l ? '' : 'opacity:.45'}">
+          <input type="checkbox" aria-label="Избери ${esc(p.name)}" ${RT.sel[k] ? 'checked' : ''} ${l ? '' : 'disabled'} onchange="App.rsel(${k},this.checked?${l}:0)" style="width:20px;height:20px;accent-color:#141414">
+          ${img(p.images[0], p.name)}
+          <div><b>${esc(p.name)}</b><div class="muted small">${i.ml} ml · ${eur(i.price)}${l ? '' : ' · вече заявен за отказ'}</div></div>
+          ${i.qty > 1 && l ? `<label class="small">Брой <select onchange="App.rsel(${k},+this.value)">${Array.from({ length: l + 1 }, (_, n) => `<option ${(RT.sel[k] || 0) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : '<span></span>'}</div>`; }).join('')}
+        ${er('items')}
+        <div class="field" style="margin-top:18px"><label for="rt-reason">Причина (по желание)</label><select id="rt-reason" onchange="App.rset('reason',this.value,1)"><option value="">Не искам да посочвам</option>${RETURN_REASONS.map(r => `<option ${RT.reason === r ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap"><b>Избрани: ${chosen.reduce((a, i) => a + i.qty, 0)} бр. · ${eur(total)}</b><button class="btn" onclick="App.rnext()">Продължи</button></div>
+      </div></div>`;
+    return `<div class="wrap" style="max-width:820px;padding-bottom:64px">${head}
+      <div class="box">
+        <h3>Банкови данни за възстановяване</h3>
+        <p class="muted small" style="margin-top:0">Поръчката е платена с наложен платеж, затова връщаме сумата по банков път.</p>
         <div class="form-grid">
-          <div class="field full ${RT.errors.reason ? 'err' : ''}"><label for="rt-reason">Причина за връщане</label><select id="rt-reason" onchange="App.rset('reason',this.value)"><option value="">Избери</option>${RETURN_REASONS.map(r => `<option ${RT.reason === r ? 'selected' : ''}>${r}</option>`).join('')}</select>${er('reason')}</div>
-          <div class="field full"><label for="rt-c">Коментар (по желание)</label><textarea id="rt-c" oninput="RT_c(this.value)">${esc(RT.comment)}</textarea></div>
-        </div>
-        <label class="check"><input type="checkbox" ${RT.sealed ? 'checked' : ''} onchange="App.rset('sealed',this.checked,1)"> <span>Продуктите са неразпечатани и в оригинална опаковка (изискване при връщане без дефект)</span></label>
-        ${er('sealed')}
-        <div class="step"><b>3</b><h3>Как ни ги изпращаш?</h3></div>
-        <label class="radio-card ${RT.method === 'office' ? 'on' : ''}"><input type="radio" name="rm" ${RT.method === 'office' ? 'checked' : ''} onchange="App.rset('method','office')"><div><b>Оставям пратката в офис на Еконт</b><div class="muted small">Ще получиш товарителница по имейл.</div></div></label>
-        <label class="radio-card ${RT.method === 'courier' ? 'on' : ''}"><input type="radio" name="rm" ${RT.method === 'courier' ? 'checked' : ''} onchange="App.rset('method','courier')"><div><b>Куриер на Еконт да вземе пратката от адрес</b><div class="muted small">Ще се свържем с теб за удобен ден.</div></div></label>
-        <p class="small muted">Разходите за обратна доставка са за сметка на клиента, освен при грешен или повреден продукт. [Условие за уточнение с клиента.]</p>
-        <div class="step"><b>4</b><h3>Възстановяване на сумата</h3></div>
-        <p class="small muted" style="margin-top:0">Поръчката е платена с наложен платеж, затова връщаме сумата по банков път до 14 дни след като получим продуктите.</p>
-        <div class="form-grid">
-          <div class="field ${RT.errors.iban ? 'err' : ''}"><label for="rt-iban">IBAN</label><input id="rt-iban" value="${esc(RT.iban)}" placeholder="BG00 XXXX 0000 0000 0000 00" oninput="RT_iban(this.value)">${er('iban')}</div>
-          <div class="field"><label for="rt-h">Титуляр на сметката</label><input id="rt-h" value="${esc(RT.holder)}" oninput="RT_h(this.value)"></div>
+          <div class="field ${RT.errors.holder ? 'err' : ''}"><label for="rt-h">Титуляр на сметката</label><input id="rt-h" value="${esc(RT.holder)}" oninput="RT_h(this.value)">${er('holder')}</div>
+          <div class="field ${RT.errors.iban ? 'err' : ''}"><label for="rt-iban">IBAN</label><input id="rt-iban" value="${esc(RT.iban)}" placeholder="BG80 BNBG 9661 1020 3456 78" oninput="RT_iban(this.value)" autocomplete="off"><div class="small" id="iban-hint" style="margin-top:6px"></div>${er('iban')}</div>
         </div>
       </div>
-      <div class="box" style="position:sticky;top:90px"><h3>Обобщение</h3>
-        <div class="sum-row"><span>Вид</span><span>${all ? 'Пълно връщане' : total ? 'Частично връщане' : '-'}</span></div>
-        <div class="sum-row"><span>Продукти</span><span>${Object.values(sel).reduce((a, b) => a + b, 0)} бр.</span></div>
-        <div class="sum-row total"><span>За възстановяване</span><span>${eur(total)}</span></div>
-        <p class="small muted">Доставката не се възстановява при частично връщане.</p>
-        <button class="btn block gold" style="min-height:54px" onclick="App.rsubmit()">Изпрати заявката</button>
-      </div></div></div>`;
+      <div class="box" style="margin-top:16px">
+        <h3>Обобщение</h3>
+        ${chosen.map(i => `<div class="sum-row"><span>${esc(byId(i.id).name)} ${i.ml} ml × ${i.qty}</span><span>${eur(i.price * i.qty)}</span></div>`).join('')}
+        ${full && ship ? `<div class="sum-row"><span>Доставка (връщаме я при отказ от цялата поръчка)</span><span>${eur(ship)}</span></div>` : ''}
+        <div class="sum-row total"><span>За възстановяване</span><span>${eur(total + ship)}</span></div>
+        <div class="btn-row" style="margin-top:18px;justify-content:space-between"><button class="btn ghost" onclick="App.rset('step',1)">← Назад</button><button class="btn gold" onclick="App.rsubmit()">Потвърждавам отказа</button></div>
+      </div></div>`;
   }
-  window.RT_c = v => RT.comment = v; window.RT_iban = v => { RT.iban = v; }; window.RT_h = v => RT.holder = v;
+  window.RT_h = v => RT.holder = v;
+  window.RT_iban = v => { RT.iban = v; const h = document.getElementById('iban-hint'); if (!h) return; const len = v.replace(/\s/g, '').length;
+    h.textContent = !len ? '' : ibanOk(v) ? '✓ Валиден IBAN' : len < 22 ? 'Български IBAN е 22 знака' : 'Невалиден IBAN, провери цифрите'; h.style.color = ibanOk(v) ? 'var(--ok)' : 'var(--muted)'; };
   A.rsel = (k, n) => { RT.sel[k] = n; delete RT.errors.items; route(true); };
-  A.rall = on => { const o = S.orders.find(x => x.id === RT.id); o.items.forEach((i, k) => RT.sel[k] = on ? i.qty : 0); route(true); };
   A.rset = (k, v, quiet) => { RT[k] = v; delete RT.errors[k]; if (!quiet) route(true); };
+  A.rnext = () => { if (!Object.values(RT.sel).some(Boolean)) { RT.errors.items = 'Избери поне един артикул'; route(true); return; } RT.step = 2; RT.errors = {}; route(); };
   A.rsubmit = () => {
     const o = S.orders.find(x => x.id === RT.id); const e = {};
-    const items = o.items.map((i, k) => ({ id: i.id, ml: i.ml, qty: RT.sel[k] || 0, price: i.price })).filter(i => i.qty);
-    if (!items.length) e.items = 'Избери поне един продукт';
-    if (!RT.reason) e.reason = 'Избери причина';
-    if (!RT.sealed && !/повреден|различен/.test(RT.reason)) e.sealed = 'Потвърди, че продуктите са неразпечатани';
-    if (!/^BG\d{2}[A-Z]{4}\d{14}$/i.test(RT.iban.replace(/\s/g, ''))) e.iban = 'Въведи валиден български IBAN (22 знака)';
-    RT.errors = e;
-    if (Object.keys(e).length) { route(true); toast('Моля, поправи отбелязаните полета.'); return; }
-    const full = items.length === o.items.length && items.every((i, k) => i.qty === o.items[k].qty);
-    const r = { id: 'R-' + S.nextRet++, order: o.id, date: daysAgo(0), items, total: items.reduce((a, i) => a + i.price * i.qty, 0), full, reason: RT.reason, method: RT.method, status: 'Заявено' };
-    S.returns.unshift(r); RT.id = null; save();
+    if (RT.holder.trim().split(/\s+/).length < 2) e.holder = 'Въведи име и фамилия на титуляра';
+    if (!ibanOk(RT.iban)) e.iban = 'Невалиден IBAN';
+    RT.errors = e; if (Object.keys(e).length) { route(true); return; }
+    const items = o.items.map((i, k) => ({ id: i.id, ml: i.ml, k, qty: RT.sel[k] || 0, price: i.price })).filter(i => i.qty);
+    const full = o.items.every((i, k) => (RT.sel[k] || 0) === i.qty) && !S.returns.some(r => r.order === o.id);
+    const n = S.nextRet++;
+    const r = { id: 'WD-' + new Date().getFullYear() + '-' + String(n).padStart(5, '0'), order: o.id, at: new Date().toLocaleString('bg-BG'), date: daysAgo(0), items, full,
+      total: items.reduce((a, i) => a + i.price * i.qty, 0) + (full ? o.ship || 0 : 0), reason: RT.reason, iban: maskIban(RT.iban), status: 'Заявен отказ', pickup: o.delivery === 'store' };
+    S.returns.unshift(r); o.status = 'Заявен отказ'; RT.id = null; RT.guest = null; save();
     go('#/return-done/' + r.id);
   };
   function retRow(r) {
     return `<div class="box" style="margin-bottom:10px;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;align-items:center">
-      <div><b>${r.id}</b> · поръчка № ${r.order} · ${fmtDate(r.date)}<div class="muted small">${r.full ? 'Пълно' : 'Частично'} връщане: ${r.items.map(i => esc(byId(i.id).name) + ' ' + i.ml + ' ml × ' + i.qty).join(', ')}</div><div class="muted small">Причина: ${esc(r.reason)}</div></div>
+      <div><b>${r.id}</b> · поръчка № ${r.order} · ${fmtDate(r.date)}<div class="muted small">${r.full ? 'Цялата поръчка' : 'Част от поръчката'}: ${r.items.map(i => esc(byId(i.id).name) + ' ' + i.ml + ' ml × ' + i.qty).join(', ')}</div>${r.reason ? `<div class="muted small">Причина: ${esc(r.reason)}</div>` : ''}</div>
       <div style="text-align:right"><span class="status ${stCls(r.status)}">${r.status}</span><div style="font-weight:700;margin-top:6px">${eur(r.total)}</div>
       ${r.status !== 'Възстановена сума' ? `<button class="link small" style="margin-top:6px" onclick="App.radv('${r.id}')">Демо: следващ статус</button>` : ''}</div></div>`;
   }
-  A.radv = id => { const r = S.returns.find(x => x.id === id); const flow = ['Заявено', 'Одобрено', 'Получено', 'Възстановена сума']; r.status = flow[Math.min(flow.length - 1, flow.indexOf(r.status) + 1)]; save(); route(true); };
+  A.radv = id => { const r = S.returns.find(x => x.id === id); const flow = ['Заявен отказ', 'Получена стока', 'Възстановена сума']; r.status = flow[Math.min(flow.length - 1, flow.indexOf(r.status) + 1)]; save(); route(true); };
 
   function returnDone(id) {
     const r = S.returns.find(x => x.id === id); if (!r) return notFound();
-    return `<div class="wrap" style="max-width:760px;padding-bottom:64px;text-align:center">
-      <div style="padding:24px 0">${icon.check}</div><h1 class="page-title">Заявката за връщане е приета</h1>
-      <p>Номер на заявката: <b>${r.id}</b> (${r.full ? 'пълно' : 'частично'} връщане, ${eur(r.total)}).</p>
-      <div class="box" style="text-align:left"><b>Какво следва:</b><ol>
-        <li>Ще получиш имейл с товарителница на Еконт${r.method === 'courier' ? ' и обаждане за ден на взимане' : ''}.</li>
-        <li>Опаковай продуктите добре и ${r.method === 'courier' ? 'ги предай на куриера' : 'ги остави в офис на Еконт'}.</li>
-        <li>След проверка връщаме сумата по банков път до 14 дни.</li></ol></div>
-      <div class="btn-row" style="justify-content:center;margin-top:20px">${S.user ? '<a class="btn" href="#/account/returns">Моите връщания</a>' : ''}<a class="btn ghost" href="#/">Към началото</a></div></div>`;
+    return `<div class="wrap" style="max-width:760px;padding-bottom:64px">${stepHead(3)}
+      <div style="text-align:center;padding:12px 0">${icon.check}<h1 class="page-title" style="padding-bottom:8px">Получихме твоя отказ</h1>
+      <p>Номер на заявката: <b>${r.id}</b><br><span class="muted small">${r.at} · потвърждение е изпратено на имейла ти</span></p></div>
+      <div class="box">
+        ${r.items.map(i => `<div class="sum-row"><span>${esc(byId(i.id).name)} ${i.ml} ml × ${i.qty}</span><span>${eur(i.price * i.qty)}</span></div>`).join('')}
+        <div class="sum-row total"><span>За възстановяване</span><span>${eur(r.total)}</span></div>
+        <p class="muted small">Сумата се връща по сметка ${r.iban} до 14 дни от получаване на отказа. Можем да задържим плащането, докато получим стоката.</p>
+      </div>
+      <div class="box" style="margin-top:16px"><h3>Как да върнеш стоката</h3>
+        <p>Изпрати продуктите с Еконт до:<br><b>${STORE.name}</b>, ${STORE.address}<br>тел. ${STORE.phone}</p>
+        <p>или ги донеси в магазина (${STORE.hours.toLowerCase()}).</p>
+        <p class="muted small">Опаковай продуктите добре и напиши номера на поръчката върху пратката. [Кой плаща доставката при връщане - за уточнение с клиента.]</p>
+      </div>
+      <div class="btn-row" style="justify-content:center;margin-top:20px">${S.user ? '<a class="btn" href="#/account/returns">Моите откази</a>' : ''}<a class="btn ghost" href="#/">Към началото</a></div></div>`;
   }
   function returns() {
     if (!S.user) return login(new URLSearchParams());
-    return `<div class="wrap"><h1 class="page-title">Връщания</h1><div class="acct">${acctNav('account/returns')}
-      <div>${S.returns.length ? S.returns.map(retRow).join('') : `<div class="box"><p>Нямаш заявки за връщане.</p><p class="muted small">Отвори доставена поръчка и избери „Върни цялата поръчка“ или „Върни част от поръчката“.</p><a class="btn sm" href="#/account/order/10248">Пробвай с поръчка № 10248</a></div>`}</div></div></div>`;
+    return `<div class="wrap"><h1 class="page-title">Откази</h1><div class="acct">${acctNav('account/returns')}
+      <div>${S.returns.length ? S.returns.map(retRow).join('') : `<div class="box"><p>Нямаш заявки за отказ.</p><p class="muted small">Отвори доставена поръчка и натисни „Отказ от договора“.</p><a class="btn sm" href="#/account/order/10248">Пробвай с поръчка № 10248</a></div>`}</div></div></div>`;
   }
   function returnLookup() {
-    return `<div class="wrap" style="max-width:560px;padding-bottom:64px"><h1 class="page-title">Връщане на продукт</h1>
-      <p class="muted">Имаш профил? <a class="link" href="#/login">Влез</a> и избери поръчката от списъка. Без профил въведи номера на поръчката и телефона.</p>
+    return `<div class="wrap" style="max-width:560px;padding-bottom:64px"><h1 class="page-title">Отказ от договора</h1>
+      <p class="muted">Можеш да се откажеш от поръчката или от част от нея до ${RETURN_DAYS} дни след доставката. Не е нужна регистрация.</p>
       <form class="box" onsubmit="event.preventDefault();App.rlookup(this)">
-        <div class="field"><label for="lk-o">Номер на поръчка</label><input id="lk-o" name="o" placeholder="напр. 10248" required></div>
-        <div class="field" style="margin-top:12px"><label for="lk-p">Телефон от поръчката</label><input id="lk-p" name="p" type="tel" placeholder="08XX XXX XXX" required></div>
+        <div class="field"><label for="lk-o">Номер на поръчката</label><input id="lk-o" name="o" inputmode="numeric" placeholder="напр. 10248" required></div>
+        <div class="field" style="margin-top:12px"><label for="lk-p">Имейл или телефон от поръчката</label><input id="lk-p" name="p" placeholder="имейл или 08XX XXX XXX" required></div>
+        ${RT.lookupErr ? `<div class="notice" style="margin-top:12px;color:var(--err)">${RT.lookupErr}</div>` : ''}
         <button class="btn block" style="margin-top:16px">Намери поръчката</button>
-        <p class="small muted">Демо: въведи 10248 и произволен телефон.</p></form></div>`;
+        <p class="small muted">Демо: поръчка 10248 и телефон 0888 123 456 (или maria@example.com).</p></form></div>`;
   }
-  A.rlookup = f => { const o = S.orders.find(x => x.id === f.o.value.trim()); if (!o) { toast('Не намираме такава поръчка.'); return; } RT.guest = true; go('#/account/return/' + o.id); };
+  A.rlookup = f => {
+    const fv = n => f.querySelector('[name=' + n + ']').value.trim(); const o = S.orders.find(x => x.id === fv('o').replace('#', '')); const c = fv('p'); const ct = o && contactOf(o);
+    const ok = o && (c.includes('@') ? c.toLowerCase() === String(ct.email).toLowerCase() : digits(c).length === 9 && digits(c) === digits(ct.phone));
+    if (!ok) { RT.lookupErr = 'Не намираме поръчка с тези данни. Провери номера и имейла или телефона.'; route(true); return; }
+    RT.lookupErr = null; RT.guest = o.id; go('#/account/return/' + o.id);
+  };
 
   function profile() {
     if (!S.user) return login(new URLSearchParams());
@@ -562,16 +578,19 @@
       <ul><li>До офис на Еконт: ${eur(SHIPPING.office)}</li><li>До адрес: ${eur(SHIPPING.address)}</li><li>Безплатна доставка за поръчки над ${eur(SHIPPING.freeOver)}</li></ul>
       <h2>Плащане</h2><p>Плащането е с <b>наложен платеж</b> - плащаш на куриера при получаване. Можеш да прегледаш пратката преди да платиш.</p>
       <p class="muted">[Цените за доставка са примерни и ще се уточнят по договора с Еконт.]</p>`],
-    returns: ['Връщане и замяна', `<p>Имаш право да се откажеш от поръчката в срок от <b>14 дни</b> от получаването, без да посочваш причина.</p>
-      <h2>Цяла поръчка или само част</h2><p>Можеш да върнеш всички продукти или само някои от тях. Заявката се прави от профила (Поръчки > Детайли) или от страницата <a class="link" href="#/return">Заяви връщане</a> с номер на поръчка и телефон.</p>
-      <h2>Условия</h2><ul><li>Парфюмите и козметиката се връщат неразпечатани, в оригинална опаковка (по хигиенни причини).</li><li>При повреден или грешен продукт разходите за връщане са за наша сметка.</li><li>Сумата се връща по банков път до 14 дни след получаване на продуктите.</li></ul>
-      <p><a class="btn" href="#/return">Заяви връщане</a></p>`],
+    returns: ['Връщане и отказ от договора', `<p>Можеш да се откажеш от поръчката в срок от <b>14 дни</b> от получаването ѝ, без да посочваш причина.</p>
+      <p><a class="btn" href="#/return">Отказ от договора тук</a></p>
+      <h2>Как става</h2><ol><li>Въвеждаш номера на поръчката и имейла или телефона от нея. Не е нужна регистрация. Ако имаш профил, бутонът „Отказ от договора“ е и до всяка поръчка.</li><li>Избираш цялата поръчка или само някои артикули.</li><li>Въвеждаш IBAN за възстановяване на сумата и потвърждаваш.</li><li>Получаваш имейл с номер на заявката и инструкции за връщане.</li></ol>
+      <h2>Връщане на стоката</h2><p>Изпрати продуктите с Еконт до магазина ни в Пловдив (${STORE.address}) или ги донеси на място. [Кой плаща доставката при връщане - за уточнение.]</p>
+      <h2>Възстановяване на сумата</h2><p>Връщаме сумата по банков път до 14 дни от получаване на отказа. Можем да задържим плащането, докато получим стоката обратно. При отказ от цялата поръчка връщаме и доставката.</p>
+      <p>Ако продуктът е използван повече от необходимото, за да се провери, можем да удържим сума, равна на намалената му стойност.</p>
+      <p class="muted small">[Текстът е примерен и трябва да се прегледа от юрист.]</p>`],
     faq: ['Въпроси и отговори', `<div class="faq">
-      <details><summary>Оригинални ли са продуктите?</summary><p>Да. Ние сме официалният представител на Sansiro за България и внасяме директно от производителя.</p></details>
-      <details><summary>Колко време отнема доставката?</summary><p>Обикновено 1-2 работни дни с Еконт.</p></details>
-      <details><summary>Мога ли да платя с карта онлайн?</summary><p>В момента приемаме само наложен платеж. [Плащане с карта може да се добави по-късно.]</p></details>
-      <details><summary>Колко трае ароматът?</summary><p>Зависи от аромата и кожата. Трайността е посочена в страницата на всеки продукт.</p></details>
-      <details><summary>Мога ли да върна само един продукт от поръчката?</summary><p>Да, връщането може да е частично. Виж <a class="link" href="#/page/returns">Връщане и замяна</a>.</p></details></div>`],
+      <details name="acc"><summary>Оригинални ли са продуктите?</summary><p>Да. Ние сме официалният представител на Sansiro за България и внасяме директно от производителя.</p></details>
+      <details name="acc"><summary>Колко време отнема доставката?</summary><p>Обикновено 1-2 работни дни с Еконт.</p></details>
+      <details name="acc"><summary>Мога ли да платя с карта онлайн?</summary><p>В момента приемаме само наложен платеж. [Плащане с карта може да се добави по-късно.]</p></details>
+      <details name="acc"><summary>Колко трае ароматът?</summary><p>Зависи от аромата и кожата. Трайността е посочена в страницата на всеки продукт.</p></details>
+      <details name="acc"><summary>Мога ли да върна само един продукт от поръчката?</summary><p>Да, отказът може да е и за част от поръчката. Виж <a class="link" href="#/page/returns">Връщане и отказ от договора</a>.</p></details></div>`],
     store: ['Магазин в Пловдив', `<p>Магазин <b>SANSIRO PERFUME</b> е на <b>${STORE.address}</b> (${STORE.note}).</p>
       <p>${STORE.hours}.<br>Телефон: <a class="link" href="tel:+359878434388">${STORE.phone}</a></p>
       <p>На място можеш да помиришеш всички аромати, да получиш съвет и да вземеш онлайн поръчка без такса за доставка.</p>
@@ -608,10 +627,10 @@
       case 'login': html = S.user ? account() : login(q); break;
       case 'wishlist': html = wishlist(); break;
       case 'page': html = info(parts[1]); break;
-      case 'return': html = S.user ? account() : returnLookup(); break;
+      case 'return': html = returnLookup(); break;
       case 'return-done': html = returnDone(parts[1]); break;
       case 'account':
-        html = !parts[1] ? account() : parts[1] === 'order' ? order(parts[2]) : parts[1] === 'return' ? returnForm(parts[2], q) : parts[1] === 'returns' ? returns() : parts[1] === 'profile' ? profile() : notFound(); break;
+        html = !parts[1] ? account() : parts[1] === 'order' ? order(parts[2]) : parts[1] === 'return' ? returnForm(parts[2]) : parts[1] === 'returns' ? returns() : parts[1] === 'profile' ? profile() : notFound(); break;
       default: html = notFound();
     }
     const y = window.scrollY;
@@ -623,6 +642,8 @@
 
   $('#topbar').textContent = `Безплатна доставка с Еконт за поръчки над ${eur(SHIPPING.freeOver)} · Плащане при получаване`;
   window.addEventListener('hashchange', () => route());
+  document.addEventListener('toggle', e => { const d = e.target; if (d.tagName !== 'DETAILS' || !d.open || !d.getAttribute('name')) return;
+    document.querySelectorAll('details[name="' + d.getAttribute('name') + '"][open]').forEach(x => { if (x !== d) x.open = false; }); }, true);
 
   /* smart header: hides on scroll down, shows on scroll up or when scrolling stops */
   (function () {
