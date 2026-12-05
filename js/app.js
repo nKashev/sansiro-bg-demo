@@ -157,7 +157,7 @@
     </div></section>
 
     <section class="section" style="padding-top:0"><div class="wrap">
-      <div class="finder" style="grid-template-columns:1.2fr 1fr">
+      <div class="finder finder-store">
         <div><div class="eyebrow">Ела на място</div><h2 style="font-size:40px;margin:8px 0 10px">Магазин SANSIRO PERFUME в Пловдив</h2>
           <p style="margin:0 0 6px"><b>${STORE.address}</b><br><span class="muted">${STORE.note}</span></p>
           <p class="muted" style="margin:0 0 18px">${STORE.hours}</p>
@@ -374,7 +374,7 @@
   function login(q) {
     const next = q.get('next');
     return `<div class="wrap" style="max-width:900px;padding-bottom:64px"><h1 class="page-title">Моят профил</h1>
-      <div class="two" style="grid-template-columns:1fr 1fr">
+      <div class="two two-eq">
         <form class="box" onsubmit="App.login(event)${next ? `;location.hash='#/${next}'` : ''}"><h3>Вход</h3>
           <div class="field"><label for="l-email">Имейл</label><input id="l-email" name="email" type="email" placeholder="maria@example.com"></div>
           <div class="field" style="margin-top:12px"><label for="l-pass">Парола</label><input id="l-pass" type="password" placeholder="демо - може празно"></div>
@@ -530,7 +530,7 @@
     if (!S.user) return login(new URLSearchParams());
     const u = S.user;
     return `<div class="wrap"><h1 class="page-title">Данни и адреси</h1><div class="acct">${acctNav('account/profile')}
-      <div class="two" style="grid-template-columns:1fr 1fr">
+      <div class="two two-eq">
         <form class="box" onsubmit="event.preventDefault();App.toast('Данните са запазени.')"><h3>Лични данни</h3>
           <div class="field"><label for="p-n">Име и фамилия</label><input id="p-n" value="${esc(u.name)}"></div>
           <div class="field" style="margin-top:12px"><label for="p-e">Имейл</label><input id="p-e" value="${esc(u.email)}"></div>
