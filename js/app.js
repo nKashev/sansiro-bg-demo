@@ -50,7 +50,7 @@
       const p = byId(id); ml = ml || p.sizes[0].ml;
       const l = S.cart.find(x => x.id === id && x.ml === ml);
       l ? l.qty += qty : S.cart.push({ id, ml, qty });
-      save(); toast(`Добавено: <b>${esc(p.name)} ${ml} ml</b> <a href="#/cart">Към количката</a>`);
+      save(); toast(`Добавено: <b>${esc(p.name)} ${ml} ml</b> <a href="#/cart">Към кошницата</a>`);
     },
     qty(i, d) { const l = S.cart[i]; l.qty += d; if (l.qty < 1) S.cart.splice(i, 1); save(); route(); },
     remove(i) { S.cart.splice(i, 1); save(); route(); },
@@ -240,7 +240,7 @@
           <div class="opts">${p.sizes.map(x => `<button class="opt ${x.ml === st.ml ? 'on' : ''}" onclick="${set('ml', x.ml)}">${x.ml} ml</button>`).join('')}</div>
           <div class="buy-row">
             <div class="qty"><button aria-label="Намали" onclick="${set('qty', Math.max(1, st.qty - 1))}">−</button><span>${st.qty}</span><button aria-label="Увеличи" onclick="${set('qty', st.qty + 1)}">+</button></div>
-            <button class="btn" onclick="App.add('${p.id}',${st.ml},${st.qty})">Добави в количката</button>
+            <button class="btn" onclick="App.add('${p.id}',${st.ml},${st.qty})">Добави в кошницата</button>
             <button class="icon-btn" style="border:1px solid #141414;width:56px;height:56px" aria-label="Любими" onclick="App.wish('${p.id}')">${icon.heart(on)}</button>
           </div>
           <div class="perks"><div><b>Еконт</b><br>до офис или адрес, 1-2 дни</div><div><b>Наложен платеж</b><br>с преглед преди плащане</div><div><b>Оригинален продукт</b><br>от официален вносител</div><div><b>Връщане 14 дни</b><br>за неразпечатани продукти</div></div>
@@ -262,9 +262,9 @@
   A.pset = (k, v) => { product.st[k] = v; route(true); };
 
   function cart() {
-    if (!S.cart.length) return `<div class="wrap empty"><h1 class="page-title">Количката е празна</h1><p class="muted">Разгледай нашите аромати.</p><a class="btn" href="#/shop">Към магазина</a></div>`;
+    if (!S.cart.length) return `<div class="wrap empty"><h1 class="page-title">Кошницата е празна</h1><p class="muted">Разгледай нашите аромати.</p><a class="btn" href="#/shop">Към магазина</a></div>`;
     const { sub } = cartTotals(); const left = SHIPPING.freeOver - sub;
-    return `<div class="wrap"><h1 class="page-title">Количка</h1><div class="two">
+    return `<div class="wrap"><h1 class="page-title">Кошница</h1><div class="two">
       <div class="box">${S.cart.map((l, i) => { const p = byId(l.id); const pr = sizeOf(p, l.ml).price; return `
         <div class="line">${img(p.images[0], p.name)}
           <div><a href="#/p/${p.id}" style="font-weight:600">${esc(p.name)}</a><div class="muted small">EDP ${l.ml} ml · ${eur(pr)}</div>
@@ -292,7 +292,7 @@
     const { sub } = cartTotals(); const ship = shipCost(CO.delivery, sub);
     const err = k => CO.errors[k] ? `<div class="msg">${CO.errors[k]}</div>` : '';
     const fld = (k, label, type = 'text', full = false, ph = '') => `<div class="field ${CO.errors[k] ? 'err' : ''} ${full ? 'full' : ''}"><label for="co-${k}">${label}</label><input id="co-${k}" type="${type}" value="${esc(v[k])}" placeholder="${ph}" oninput="App.cov('${k}',this.value)">${err(k)}</div>`;
-    return `<div class="wrap"><div class="crumbs"><a href="#/cart">Количка</a> / Поръчка</div><h1 class="page-title" style="padding-top:0">Поръчка</h1>
+    return `<div class="wrap"><div class="crumbs"><a href="#/cart">Кошница</a> / Поръчка</div><h1 class="page-title" style="padding-top:0">Поръчка</h1>
       ${S.user ? '' : `<div class="notice" style="margin-bottom:8px">Имаш профил? <a class="link" href="#/login?next=checkout">Влез</a> и данните ще се попълнят автоматично. Можеш да поръчаш и без регистрация.</div>`}
       <div class="two"><div>
         <div class="step"><b>1</b><h3>Данни за получател</h3></div>
@@ -585,7 +585,7 @@
       <div class="field full"><label for="w-m">Какво ви интересува?</label><textarea id="w-m"></textarea></div></div><button class="btn" style="margin-top:12px">Изпрати</button></form>`],
     terms: ['Общи условия', `<p class="muted">[Примерен текст. Финалните общи условия се изготвят от юрист.]</p><h2>1. Данни за търговеца</h2><p>[ИМЕ НА ФИРМАТА], ЕИК [ЕИК], седалище и адрес [АДРЕС].</p><h2>2. Поръчка и договор</h2><p>[...]</p><h2>3. Цени и плащане</h2><p>Цените са в евро с включен ДДС. Плащането е с наложен платеж.</p><h2>4. Доставка</h2><p>[...]</p><h2>5. Право на отказ и връщане</h2><p>[...]</p><h2>6. Решаване на спорове</h2><p>Комисия за защита на потребителите [...]</p>`],
     privacy: ['Политика за поверителност', `<p class="muted">[Примерен текст. Финалната политика се изготвя от юрист.]</p><h2>Какви данни събираме</h2><p>Име, телефон, имейл и адрес за доставка, за да изпълним поръчката.</p><h2>С кого ги споделяме</h2><p>С Еконт за доставката и [...]</p><h2>Твоите права</h2><p>[...]</p>`],
-    cookies: ['Бисквитки', `<p class="muted">[Примерен текст.]</p><p>Използваме необходими бисквитки за работата на количката и, с твое съгласие, аналитични и маркетингови бисквитки.</p>`]
+    cookies: ['Бисквитки', `<p class="muted">[Примерен текст.]</p><p>Използваме необходими бисквитки за работата на кошницата и, с твое съгласие, аналитични и маркетингови бисквитки.</p>`]
   };
   const info = slug => { const p = PAGES[slug]; if (!p) return notFound(); return `<div class="wrap info"><div class="crumbs"><a href="#/">Начало</a> / ${p[0]}</div><h1 class="page-title" style="padding-top:0">${p[0]}</h1>${p[1]}</div>`; };
   const notFound = () => `<div class="wrap empty"><h1 class="page-title">Страницата не е намерена</h1><a class="btn" href="#/">Към началото</a></div>`;
