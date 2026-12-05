@@ -4,7 +4,10 @@
   --gold: #B08D57; --gold-l: #C9A96E; --gold-d: #7A5C2E; --ok: #2F6B3A; --err: #A33A2B;
   --serif: 'Cormorant Garamond', Georgia, serif; --sans: Manrope, system-ui, sans-serif;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+a, button, input, select, textarea, summary, label { -webkit-tap-highlight-color: transparent; }
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 html, body { overflow-x: hidden; }
 body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--cream); font-size: 15px; line-height: 1.5; }
 a { color: inherit; text-decoration: none; }
