@@ -44,6 +44,9 @@
     clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3200);
   }
 
+  /* go to a hash; re-render even if we are already there */
+  const go = h => { if (location.hash === h) route(); else location.hash = h; };
+
   /* ---------- actions ---------- */
   const A = {
     add(id, ml, qty = 1) {
@@ -62,11 +65,11 @@
     search() { const r = $('#searchrow'); r.classList.toggle('open'); if (r.classList.contains('open')) $('#q').focus(); },
     reset() { localStorage.removeItem(KEY); S = fresh(); save(); location.hash = '#/'; route(); toast('Демото е нулирано.'); },
     login(e) {
-      e.preventDefault(); const f = e.target;
-      S.user = { name: f.name ? f.name.value || 'Мария Иванова' : 'Мария Иванова', email: f.email.value || 'maria@example.com', phone: '0888 123 456', city: 'Пловдив', office: ECONT_OFFICES['Пловдив'][0] };
-      save(); location.hash = '#/account';
+      e.preventDefault(); const f = e.target; const val = n => { const el = f.querySelector('[name=' + n + ']'); return el ? el.value.trim() : ''; };
+      S.user = { name: val('name') || 'Мария Иванова', email: val('email') || 'maria@example.com', phone: '0888 123 456', city: 'Пловдив', office: ECONT_OFFICES['Пловдив'][0] };
+      save(); go(A.next || '#/account'); A.next = null;
     },
-    logout() { S.user = null; save(); location.hash = '#/'; }
+    logout() { S.user = null; save(); go('#/'); }
   };
   window.App = A;
 
@@ -350,7 +353,7 @@
       customer: { name: v.name, phone: v.phone, email: v.email }, inspect: CO.inspect,
       items: S.cart.map(l => ({ id: l.id, ml: l.ml, qty: l.qty, price: sizeOf(byId(l.id), l.ml).price })), ship: shipCost(CO.delivery, cartTotals().sub) });
     S.cart = []; CO.errors = {}; CO.terms = false; CO.v = null; save();
-    location.hash = '#/thanks/' + id;
+    go('#/thanks/' + id);
   };
 
   const dlText = o => o.delivery === 'store' ? 'вземане от магазина: ' + STORE.address : 'Еконт, ' + (o.delivery === 'office' ? 'до офис: ' + esc(o.office) : 'до адрес: ' + esc(o.address));
@@ -375,7 +378,7 @@
     const next = q.get('next');
     return `<div class="wrap" style="max-width:900px;padding-bottom:64px"><h1 class="page-title">Моят профил</h1>
       <div class="two two-eq">
-        <form class="box" onsubmit="App.login(event)${next ? `;location.hash='#/${next}'` : ''}"><h3>Вход</h3>
+        <form class="box" onsubmit="${next ? `App.next='#/${next}';` : ''}App.login(event)"><h3>Вход</h3>
           <div class="field"><label for="l-email">Имейл</label><input id="l-email" name="email" type="email" placeholder="maria@example.com"></div>
           <div class="field" style="margin-top:12px"><label for="l-pass">Парола</label><input id="l-pass" type="password" placeholder="демо - може празно"></div>
           <button class="btn block" style="margin-top:16px">Вход</button>
@@ -489,7 +492,7 @@
     const full = items.length === o.items.length && items.every((i, k) => i.qty === o.items[k].qty);
     const r = { id: 'R-' + S.nextRet++, order: o.id, date: daysAgo(0), items, total: items.reduce((a, i) => a + i.price * i.qty, 0), full, reason: RT.reason, method: RT.method, status: 'Заявено' };
     S.returns.unshift(r); RT.id = null; save();
-    location.hash = '#/return-done/' + r.id;
+    go('#/return-done/' + r.id);
   };
   function retRow(r) {
     return `<div class="box" style="margin-bottom:10px;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;align-items:center">
@@ -524,7 +527,7 @@
         <button class="btn block" style="margin-top:16px">Намери поръчката</button>
         <p class="small muted">Демо: въведи 10248 и произволен телефон.</p></form></div>`;
   }
-  A.rlookup = f => { const o = S.orders.find(x => x.id === f.o.value.trim()); if (!o) { toast('Не намираме такава поръчка.'); return; } RT.guest = true; location.hash = '#/account/return/' + o.id; };
+  A.rlookup = f => { const o = S.orders.find(x => x.id === f.o.value.trim()); if (!o) { toast('Не намираме такава поръчка.'); return; } RT.guest = true; go('#/account/return/' + o.id); };
 
   function profile() {
     if (!S.user) return login(new URLSearchParams());
