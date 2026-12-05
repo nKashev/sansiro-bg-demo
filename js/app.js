@@ -160,7 +160,7 @@
       <div class="finder finder-store">
         <div><div class="eyebrow">Ела на място</div><h2 style="font-size:40px;margin:8px 0 10px">Магазин SANSIRO PERFUME в Пловдив</h2>
           <p style="margin:0 0 6px"><b>${STORE.address}</b><br><span class="muted">${STORE.note}</span></p>
-          <p class="muted" style="margin:0 0 18px">${STORE.hours}</p>
+          <p class="muted" style="margin:0 0 18px">${STORE.hours}<br>Тел.: <a class="link" href="tel:+359878434388">${STORE.phone}</a></p>
           <div class="btn-row"><a class="btn" href="${STORE.map}" target="_blank" rel="noopener">Виж на картата</a><a class="btn ghost" href="#/page/store">Повече за магазина</a></div></div>
         <div class="box" style="text-align:center"><div style="font-family:var(--serif);font-size:56px;color:var(--gold-d)">5,0 / 5</div><div class="muted small">Оценка в Google от 12 отзива</div>
           <p class="small" style="margin:14px 0 0">Помиришѝ ароматите на място и вземи поръчката си от магазина безплатно.</p></div>
@@ -570,11 +570,11 @@
       <details><summary>Колко трае ароматът?</summary><p>Зависи от аромата и кожата. Трайността е посочена в страницата на всеки продукт.</p></details>
       <details><summary>Мога ли да върна само един продукт от поръчката?</summary><p>Да, връщането може да е частично. Виж <a class="link" href="#/page/returns">Връщане и замяна</a>.</p></details></div>`],
     store: ['Магазин в Пловдив', `<p>Магазин <b>SANSIRO PERFUME</b> е на <b>${STORE.address}</b> (${STORE.note}).</p>
-      <p>${STORE.hours}.</p>
+      <p>${STORE.hours}.<br>Телефон: <a class="link" href="tel:+359878434388">${STORE.phone}</a></p>
       <p>На място можеш да помиришеш всички аромати, да получиш съвет и да вземеш онлайн поръчка без такса за доставка.</p>
       <p class="btn-row"><a class="btn" href="${STORE.map}" target="_blank" rel="noopener">Отвори в Google Maps</a><a class="btn ghost" href="${STORE.fb}" target="_blank" rel="noopener">Facebook</a><a class="btn ghost" href="${STORE.ig}" target="_blank" rel="noopener">Instagram</a></p>
       <div class="notice" style="margin-top:20px">[Снимки на магазина от Facebook страницата.]</div>`],
-    contacts: ['Контакти', `<p><b>[ИМЕ НА ФИРМАТА]</b>, ЕИК [ЕИК]<br>Официален представител на Sansiro за България</p><p><b>Магазин SANSIRO PERFUME</b><br>${STORE.address} (${STORE.note})<br>${STORE.hours}</p><p>Телефон: [ТЕЛЕФОН]<br>Имейл: [ИМЕЙЛ]<br><a class="link" href="${STORE.fb}" target="_blank" rel="noopener">Facebook</a> · <a class="link" href="${STORE.ig}" target="_blank" rel="noopener">Instagram</a></p>
+    contacts: ['Контакти', `<p><b>[ИМЕ НА ФИРМАТА]</b>, ЕИК [ЕИК]<br>Официален представител на Sansiro за България</p><p><b>Магазин SANSIRO PERFUME</b><br>${STORE.address} (${STORE.note})<br>${STORE.hours}</p><p>Телефон: <a class="link" href="tel:+359878434388">087 843 4388</a><br>Имейл: [ИМЕЙЛ]<br><a class="link" href="${STORE.fb}" target="_blank" rel="noopener">Facebook</a> · <a class="link" href="${STORE.ig}" target="_blank" rel="noopener">Instagram</a></p>
       <form class="box" onsubmit="event.preventDefault();this.reset();App.toast('Съобщението е изпратено (демо).')" style="margin-top:20px"><h3>Пиши ни</h3><div class="form-grid">
       <div class="field"><label for="c-n">Име</label><input id="c-n" required></div><div class="field"><label for="c-e">Имейл</label><input id="c-e" type="email" required></div>
       <div class="field full"><label for="c-m">Съобщение</label><textarea id="c-m" required></textarea></div></div><button class="btn" style="margin-top:12px">Изпрати</button></form>`],

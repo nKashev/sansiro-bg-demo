@@ -89,7 +89,7 @@ const ECONT_OFFICES = {
 };
 
 const SHIPPING = { office: 3.50, address: 5.50, store: 0, freeOver: 50, cod: 0 };
-const STORE = { name: 'SANSIRO PERFUME', address: 'Пловдив, жк Тракия бл. 190, вх. А', note: 'бул. Освобождение, срещу кметство Тракия', hours: 'Понеделник - събота: 09:00 - 19:00, неделя: почивен ден', map: 'https://www.google.com/maps/search/?api=1&query=SANSIRO+PERFUME+%D0%B6%D0%BA+%D0%A2%D1%80%D0%B0%D0%BA%D0%B8%D1%8F+190+%D0%9F%D0%BB%D0%BE%D0%B2%D0%B4%D0%B8%D0%B2', fb: 'https://www.facebook.com/sansirobulgaria', ig: 'https://www.instagram.com/sansirobulgaria' };
+const STORE = { name: 'SANSIRO PERFUME', address: 'Пловдив, жк Тракия бл. 190, вх. А', note: 'бул. Освобождение, срещу кметство Тракия', phone: '087 843 4388', hours: 'Понеделник - събота: 09:00 - 19:00, неделя: почивен ден', map: 'https://www.google.com/maps/search/?api=1&query=SANSIRO+PERFUME+%D0%B6%D0%BA+%D0%A2%D1%80%D0%B0%D0%BA%D0%B8%D1%8F+190+%D0%9F%D0%BB%D0%BE%D0%B2%D0%B4%D0%B8%D0%B2', fb: 'https://www.facebook.com/sansirobulgaria', ig: 'https://www.instagram.com/sansirobulgaria' };
 
 const RETURN_REASONS = ['Не ми хареса ароматът', 'Поръчах грешен продукт', 'Получих повреден продукт', 'Получих различен продукт', 'Друго'];
 
