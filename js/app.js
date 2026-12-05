@@ -620,5 +620,20 @@
 
   $('#topbar').textContent = `Безплатна доставка с Еконт за поръчки над ${eur(SHIPPING.freeOver)} · Плащане при получаване`;
   window.addEventListener('hashchange', () => route());
+
+  /* smart header: hides on scroll down, shows on scroll up or when scrolling stops */
+  (function () {
+    const h = $('.site-header'); let last = window.scrollY, idle;
+    const show = () => h.classList.remove('hide');
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY, d = y - last;
+      const busy = $('#mmenu').classList.contains('open') || $('#searchrow').classList.contains('open');
+      if (busy || y < h.offsetTop + h.offsetHeight + 40) show();
+      else if (d > 6) h.classList.add('hide');
+      else if (d < -6) show();
+      if (Math.abs(d) > 6) last = y;
+      clearTimeout(idle); idle = setTimeout(show, 450);
+    }, { passive: true });
+  })();
   badges(); route();
 })();
