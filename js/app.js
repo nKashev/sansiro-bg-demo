@@ -628,7 +628,7 @@
     window.addEventListener('scroll', () => {
       const y = window.scrollY, d = y - last;
       const busy = $('#mmenu').classList.contains('open') || $('#searchrow').classList.contains('open');
-      if (busy || y < h.offsetTop + h.offsetHeight + 40) show();
+      if (busy || y < 200) show();
       else if (d > 6) h.classList.add('hide');
       else if (d < -6) show();
       if (Math.abs(d) > 6) last = y;
