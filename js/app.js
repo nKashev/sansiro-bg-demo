@@ -61,7 +61,7 @@
       const i = S.wish.indexOf(id); i > -1 ? S.wish.splice(i, 1) : S.wish.push(id);
       save(); route(true); if (i < 0) toast('Добавено в любими. <a href="#/wishlist">Виж любими</a>');
     },
-    menu(o) { $('#mmenu').classList.toggle('open', o); },
+    menu(o) { $('#mmenu').classList.toggle('open', o); document.body.classList.toggle('menu-open', o); },
     search() { const r = $('#searchrow'); r.classList.toggle('open'); if (r.classList.contains('open')) $('#q').focus(); },
     reset() { localStorage.removeItem(KEY); S = fresh(); save(); location.hash = '#/'; route(); toast('Демото е нулирано.'); },
     login(e) {
@@ -642,6 +642,7 @@
 
   $('#topbar').textContent = `Безплатна доставка с Еконт за поръчки над ${eur(SHIPPING.freeOver)} · Плащане при получаване`;
   window.addEventListener('hashchange', () => route());
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#mmenu').classList.contains('open')) A.menu(false); });
   document.addEventListener('toggle', e => { const d = e.target; if (d.tagName !== 'DETAILS' || !d.open || !d.getAttribute('name')) return;
     document.querySelectorAll('details[name="' + d.getAttribute('name') + '"][open]').forEach(x => { if (x !== d) x.open = false; }); }, true);
 

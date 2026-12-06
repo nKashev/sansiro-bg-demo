@@ -43,6 +43,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; line-height
 .mmenu { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 80; display: none; }
 .mmenu.open { display: block; }
 .mmenu-panel { background: var(--black); color: var(--cream); width: 82%; max-width: 340px; height: 100%; padding: 24px; display: flex; flex-direction: column; gap: 4px; overflow: auto; }
+.mmenu-head { display: flex; justify-content: space-between; align-items: center; margin: -8px -10px 12px 0; }
+.mmenu-head .icon-btn { color: var(--cream); }
+body.menu-open { overflow: hidden; }
 .mmenu-panel a { padding: 12px 0; border-bottom: 1px solid var(--line-d); font-size: 16px; }
 
 /* buttons */
