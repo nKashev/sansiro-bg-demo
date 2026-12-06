@@ -595,9 +595,11 @@
       <p>${STORE.hours}.<br>Телефон: <a class="link" href="tel:+359878434388">${STORE.phone}</a></p>
       <p>На място можеш да помиришеш всички аромати, да получиш съвет и да вземеш онлайн поръчка без такса за доставка.</p>
       <p class="btn-row"><a class="btn" href="${STORE.map}" target="_blank" rel="noopener">Отвори в Google Maps</a><a class="btn ghost" href="${STORE.fb}" target="_blank" rel="noopener">Facebook</a><a class="btn ghost" href="${STORE.ig}" target="_blank" rel="noopener">Instagram</a></p>
-      <div class="notice" style="margin-top:20px">[Снимки на магазина от Facebook страницата.]</div>`],
+      <div class="map"><iframe src="${STORE.embed}" title="Карта: ${STORE.name}, ${STORE.address}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+      <div class="notice">[Снимки на магазина от Facebook страницата.]</div>`],
     contacts: ['Контакти', `<p><b>[ИМЕ НА ФИРМАТА]</b>, ЕИК [ЕИК]<br>Официален представител на Sansiro за България</p><p><b>Магазин SANSIRO PERFUME</b><br>${STORE.address} (${STORE.note})<br>${STORE.hours}</p><p>Телефон: <a class="link" href="tel:+359878434388">087 843 4388</a><br>Имейл: [ИМЕЙЛ]<br><a class="link" href="${STORE.fb}" target="_blank" rel="noopener">Facebook</a> · <a class="link" href="${STORE.ig}" target="_blank" rel="noopener">Instagram</a></p>
-      <form class="box" onsubmit="event.preventDefault();this.reset();App.toast('Съобщението е изпратено (демо).')" style="margin-top:20px"><h3>Пиши ни</h3><div class="form-grid">
+      <div class="map"><iframe src="${STORE.embed}" title="Карта: ${STORE.name}, ${STORE.address}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+      <form class="box" onsubmit="event.preventDefault();this.reset();App.toast('Съобщението е изпратено (демо).')" style="margin-top:8px"><h3>Пиши ни</h3><div class="form-grid">
       <div class="field"><label for="c-n">Име</label><input id="c-n" required></div><div class="field"><label for="c-e">Имейл</label><input id="c-e" type="email" required></div>
       <div class="field full"><label for="c-m">Съобщение</label><textarea id="c-m" required></textarea></div></div><button class="btn" style="margin-top:12px">Изпрати</button></form>`],
     wholesale: ['Търговия на едро', `<p>Търсим магазини, салони и дистрибутори в цяла България. Предлагаме цени на едро, маркетингови материали и обучение за продуктите.</p>
